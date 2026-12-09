@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import type { Service } from '../data/services';
+
+type Props = Service;
+
+const { title, image, panel, accent, items } = Astro.props;
+const hasOptional = items.some((i) => i.optional);
+---
+
+<li class="service" style={`--panel:${panel};--accent:${accent}`}>
+  <Image
+    src={image}
+    alt=""
+    class="service__photo"
+    widths={[480, 730]}
+    sizes="(min-width: 768px) 17vw, 100vw"
+  />
+
+  <div class="service__panel">
+    <h3 class="service__title">{title}</h3>
+    <ul class="service__list dots">
+      {items.map((item) => <li>{item.text}{item.optional && ' *'}</li>)}
+    </ul>
+    {hasOptional && <p class="service__note">*Опционально</p>}
+  </div>
+</li>
+
+<style>
+  .service {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: #fff;
+  }
+
+  .service__photo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .service__panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(18px, 1.8vw, 35px) clamp(18px, 1.7vw, 33px);
+  }
+
+  .service__title {
+    padding-bottom: clamp(12px, 1.2vw, 22px);
+    border-bottom: 1px solid rgb(255 255 255 / 0.25);
+    font-family: var(--f-head);
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .service__list {
+    display: grid;
+    gap: clamp(10px, 1.1vw, 21px);
+    margin-top: clamp(16px, 1.6vw, 30px);
+    font-size: var(--fs-body);
+    line-height: 1.15;
+  }
+
+  .service__note {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: var(--fs-xs);
+    text-align: right;
+    opacity: 0.85;
+  }
+
+  @media (min-width: 768px) {
+    .service {
+      display: grid;
+      grid-template-columns: 32.6% minmax(0, 1fr);
+      min-height: clamp(420px, 36vw, 693px);
+    }
+
+    .service__photo {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: left center;
+    }
+  }
+</style>

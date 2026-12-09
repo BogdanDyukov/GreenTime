@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import hero from '../assets/images/hero.jpg';
+import { heroBadges } from '../data/content';
+import { REQUEST_URL } from '../data/site';
+---
+
+<section class="hero" id="top">
+  <Image
+    src={hero}
+    alt=""
+    class="hero__bg"
+    widths={[640, 960, 1280, 1920]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+  />
+
+  <div class="container hero__inner">
+    <h1 class="hero__title">
+      <span class="hero__accent">Озеленение и благоустройство территорий</span>
+      для застройщиков и УК. С гарантией приживаемости<br class="d-br" /> и&nbsp;сдачей объекта в&nbsp;срок
+    </h1>
+
+    <p class="hero__lead">
+      Берём на себя ответственность за зелёную часть проекта:<br class="d-br" /> от проектирования до полного пакета
+      исполнительной документации.
+    </p>
+
+    <ul class="hero__badges">
+      {
+        heroBadges.map((b) => (
+          <li class="hero__badge">
+            <Icon name={b.icon} size="var(--badge-icon)" color="#fff" badge={b.badge} badgeRing="#3c5a2c" />
+            <p>
+              <b>{b.title}</b>
+              <br />
+              {b.text}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="hero__cta">
+      <Button href={REQUEST_URL} size="lg">Запросить расчёт</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background: #2a3a1f;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 40%;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.55) 0%, rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.15) 100%),
+      linear-gradient(0deg, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0) 40%);
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(40px, 7vw, 135px) clamp(40px, 5.6vw, 107px);
+  }
+
+  .hero__title {
+    max-width: 40ch;
+    font-family: var(--f-head);
+    font-size: var(--fs-h1);
+    font-weight: 700;
+    line-height: 1.28;
+    text-transform: uppercase;
+  }
+
+  .hero__accent {
+    display: block;
+    color: var(--c-green-light);
+  }
+
+  .hero__lead {
+    max-width: 52ch;
+    margin-top: clamp(20px, 3.6vw, 70px);
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+  }
+
+  .hero__badges {
+    --badge-icon: clamp(40px, 3.85vw, 74px);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 16px;
+    margin-top: clamp(28px, 7.8vw, 150px);
+  }
+
+  .hero__badge {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 0.9vw, 17px);
+    font-size: var(--fs-xs);
+    line-height: 1.25;
+  }
+
+  .hero__badge b {
+    font-weight: 700;
+  }
+
+  .hero__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(28px, 4vw, 78px);
+  }
+
+  @media (max-width: 599px) {
+    .hero__cta :global(.btn) {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero__title,
+    .hero__lead {
+      max-width: none;
+    }
+
+    .hero__badges {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+      gap: 24px;
+    }
+  }
+</style>

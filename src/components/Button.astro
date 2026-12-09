@@ -1,0 +1,80 @@
+---
+interface Props {
+  href: string;
+  variant?: 'primary' | 'outline';
+  size?: 'lg' | 'md';
+  class?: string;
+}
+
+const { href, variant = 'primary', size = 'md', class: className } = Astro.props;
+const external = /^https?:\/\//.test(href);
+---
+
+<a
+  href={href}
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <slot />
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    padding: 0 1.4em;
+    border-radius: clamp(8px, 0.52vw, 10px);
+    font-family: var(--f-head);
+    font-size: var(--fs-btn);
+    font-weight: 500;
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--c-text);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .btn--md {
+    min-height: clamp(48px, 4.6vw, 89px);
+  }
+
+  .btn--lg {
+    min-height: clamp(54px, 5.15vw, 99px);
+    padding-inline: 2em;
+  }
+
+  .btn--primary {
+    background: var(--c-yellow);
+    border: 1px solid #e9b85c;
+    box-shadow: 0 4px 14px rgb(247 201 114 / 0.35);
+  }
+
+  .btn--primary:hover {
+    background: var(--c-yellow-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgb(247 201 114 / 0.5);
+  }
+
+  .btn--outline {
+    background: #fff;
+    border: 1px solid var(--c-border);
+  }
+
+  .btn--outline:hover {
+    border-color: var(--c-green-dark);
+  }
+
+  .btn:focus-visible {
+    outline: 3px solid var(--c-green);
+    outline-offset: 3px;
+  }
+</style>

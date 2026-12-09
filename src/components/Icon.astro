@@ -1,0 +1,118 @@
+---
+/**
+ * Иконка из src/assets/icons/*.png (чёрный силуэт на прозрачном фоне).
+ * Цвет задаётся через CSS-маску, поэтому одна картинка может быть любого цвета.
+ * badge — зелёная галочка в кружке поверх иконки (как у «листа» и «папки» в макете).
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+export type IconName =
+  | 'leaf'
+  | 'check'
+  | 'doc-lock'
+  | 'signature'
+  | 'camera'
+  | 'folder'
+  | 'building'
+  | 'truck'
+  | 'checklist'
+  | 'pin'
+  | 'phone'
+  | 'mail';
+
+interface Props {
+  name: IconName;
+  /** Высота иконки (любая CSS-величина) */
+  size?: string;
+  color?: string;
+  badge?: boolean;
+  /** Цвет кольца вокруг галочки и самой галочки — под цвет фона */
+  badgeRing?: string;
+  class?: string;
+  label?: string;
+}
+
+const {
+  name,
+  size = '1em',
+  color = 'currentColor',
+  badge = false,
+  badgeRing = '#fff',
+  class: className,
+  label,
+} = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/icons/*.png', { eager: true });
+const load = async (n: IconName, width: number) => {
+  const meta = files[`../assets/icons/${n}.png`].default;
+  const img = await getImage({ src: meta, width: Math.min(width, meta.width), format: 'webp' });
+  return { src: img.src, ratio: meta.width / meta.height };
+};
+
+const icon = await load(name, 256);
+const check = badge ? await load('check', 96) : null;
+
+// Положение галочки относительно иконки (снято с макета)
+const badgePos: Partial<Record<IconName, { x: string; y: string; s: string }>> = {
+  leaf: { x: '56%', y: '57%', s: '42%' },
+  folder: { x: '29%', y: '38%', s: '49%' },
+};
+const pos = badgePos[name] ?? { x: '60%', y: '60%', s: '45%' };
+---
+
+<span
+  class:list={['icon', className]}
+  style={`--icon-h:${size};--icon-c:${color};aspect-ratio:${icon.ratio}`}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <span class="icon__glyph" style={`-webkit-mask-image:url(${icon.src});mask-image:url(${icon.src})`}></span>
+  {
+    check && (
+      <span
+        class="icon__badge"
+        style={`left:${pos.x};top:${pos.y};height:${pos.s};--ring:${badgeRing}`}
+      >
+        <span
+          class="icon__glyph"
+          style={`-webkit-mask-image:url(${check.src});mask-image:url(${check.src})`}
+        />
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .icon {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    height: var(--icon-h);
+    color: var(--icon-c);
+  }
+
+  .icon__glyph {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .icon__badge {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--ring);
+  }
+
+  .icon__badge .icon__glyph {
+    inset: 9%;
+  }
+</style>

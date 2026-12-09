@@ -1,0 +1,89 @@
+---
+import Icon from './Icon.astro';
+import { features } from '../data/content';
+---
+
+<section class="section section--soft" id="guarantees">
+  <div class="container">
+    <h2 class="section-title">Что гарантирует крутой результат</h2>
+
+    <ul class="features__grid">
+      {
+        features.map((f) => (
+          <li class="feature">
+            <div class="feature__icon">
+              <Icon name={f.icon} size="100%" color="var(--c-green)" badge={f.badge} badgeRing="var(--c-bg-soft)" />
+            </div>
+            <h3 class="feature__title">{f.title}</h3>
+            <p class="feature__text">{f.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .features__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 20px;
+    margin-top: clamp(32px, 4.3vw, 83px);
+  }
+
+  .feature__icon {
+    display: flex;
+    align-items: flex-end;
+    height: clamp(56px, 6.2vw, 120px);
+  }
+
+  .feature__icon :global(.icon) {
+    max-width: 100%;
+  }
+
+  .feature__title {
+    max-width: 22ch;
+    margin-top: clamp(14px, 1.3vw, 25px);
+    font-size: clamp(15px, 1.094vw, 21px);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .feature__text {
+    max-width: 38ch;
+    margin-top: clamp(8px, 1vw, 19px);
+    font-size: var(--fs-xs);
+    line-height: 1.3;
+    color: #333;
+  }
+
+  @media (max-width: 479px) {
+    .features__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feature {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      column-gap: 16px;
+    }
+
+    .feature__icon {
+      grid-row: span 2;
+      align-items: flex-start;
+      justify-content: center;
+      height: 52px;
+    }
+
+    .feature__title {
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .features__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(40px, 3.6vw, 70px) clamp(24px, 4vw, 80px);
+    }
+  }
+</style>

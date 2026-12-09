@@ -1,0 +1,34 @@
+# Зависимости — ставятся заново через `npm ci`
+node_modules/
+
+# Результат сборки — собирается заново (локально или в GitHub Actions)
+dist/
+
+# Служебные файлы Astro
+.astro/
+
+# Исходник дизайна: 418 МБ, GitHub не принимает файлы больше 100 МБ.
+# Медиа из него уже выгружены в src/assets/.
+*.psd
+*.psb
+
+# Переменные окружения и секреты (токены бота и т. п.) — только в GitHub Secrets
+.env
+.env.*
+!.env.example
+
+# Логи
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Локальные настройки Claude Code
+.claude/
+
+# Системный мусор и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,46 @@
+---
+import Button from './Button.astro';
+import ServiceCard from './ServiceCard.astro';
+import { services } from '../data/services';
+import { LINKS } from '../data/site';
+---
+
+<section class="section" id="services">
+  <div class="container services">
+    <div class="services__head">
+      <h2 class="section-title">Что входит в наш подряд</h2>
+      <Button href={LINKS.projects} variant="outline">Смотреть проекты и работы</Button>
+    </div>
+
+    <ul class="services__grid">
+      {services.map((s) => <ServiceCard {...s} />)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services {
+    max-width: calc(1552px + var(--gutter) * 2);
+  }
+
+  .services__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+
+  .services__grid {
+    display: grid;
+    gap: 24px;
+    margin-top: clamp(28px, 2.4vw, 48px);
+  }
+
+  @media (min-width: 1200px) {
+    .services__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(40px, 3.75vw, 72px) clamp(40px, 4.8vw, 92px);
+    }
+  }
+</style>

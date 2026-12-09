@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import bg from '../assets/images/cta-bg.jpg';
+import { REQUEST_URL } from '../data/site';
+---
+
+<section class="cta">
+  <Image src={bg} alt="" class="cta__bg" widths={[640, 1280, 1920]} sizes="100vw" />
+  <div class="container cta__inner">
+    <h2 class="section-title">Готовы рассчитать ваш объект за 48 часов</h2>
+    <p class="cta__text">Пришлите план участка — подготовим смету, график работ и пакет документов под закрытие.</p>
+    <Button href={REQUEST_URL} size="lg">Запросить расчёт</Button>
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background: #1d2418;
+  }
+
+  .cta__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  .cta__inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: clamp(56px, 9vw, 174px) clamp(56px, 7.7vw, 147px);
+    text-align: center;
+  }
+
+  .cta__text {
+    max-width: 60ch;
+    margin-top: clamp(12px, 1.6vw, 30px);
+    margin-bottom: clamp(28px, 5.6vw, 107px);
+    font-size: var(--fs-lead);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 599px) {
+    .cta__inner :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

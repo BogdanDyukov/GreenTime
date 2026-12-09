@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import leavesLeft from '../assets/images/leaves-left.png';
+import leavesRight from '../assets/images/leaves-right.png';
+import { stats } from '../data/content';
+---
+
+<section class="stats" aria-label="Компания в цифрах">
+  <Image src={leavesLeft} alt="" class="stats__leaves stats__leaves--left" widths={[360, 709]} sizes="37vw" />
+  <Image src={leavesRight} alt="" class="stats__leaves stats__leaves--right" widths={[220, 429]} sizes="22vw" />
+
+  <div class="container">
+    <ul class="stats__grid">
+      {
+        stats.map((s) => (
+          <li class="stat">
+            <p class="stat__value">{s.value}</p>
+            <p class="stat__text br-desktop">{s.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .stats {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(48px, 9.5vw, 183px);
+  }
+
+  .stats__leaves {
+    position: absolute;
+    z-index: 0;
+    width: auto;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  .stats__leaves--left {
+    left: 0;
+    top: -26%;
+    height: 170%;
+  }
+
+  .stats__leaves--right {
+    right: 0;
+    top: 0;
+    height: 155%;
+  }
+
+  .stats .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .stats__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 20px;
+    max-width: 1230px;
+    margin-inline: auto;
+  }
+
+  .stat__value {
+    font-size: var(--fs-stat);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--c-green-stat);
+    white-space: nowrap;
+  }
+
+  .stat__text {
+    margin-top: clamp(8px, 0.95vw, 18px);
+    font-size: var(--fs-xs);
+    line-height: 1.3;
+  }
+
+  @media (min-width: 768px) {
+    .stats__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: clamp(40px, 5.2vw, 100px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .stats__leaves {
+      opacity: 0.1;
+    }
+  }
+</style>

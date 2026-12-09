@@ -1,0 +1,52 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  icon: IconName;
+  title: string;
+}
+
+const { icon, title } = Astro.props;
+---
+
+<li class="contact">
+  <Icon name={icon} size="var(--contact-icon)" color="var(--c-green-dark)" />
+  <div>
+    <p class="contact__title">{title}</p>
+    <div class="contact__value"><slot /></div>
+  </div>
+</li>
+
+<style>
+  .contact {
+    --contact-icon: clamp(48px, 4.06vw, 78px);
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(14px, 1.2vw, 20px);
+    color: var(--c-green-dark);
+  }
+
+  .contact__title {
+    font-size: clamp(18px, 1.5625vw, 30px);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .contact__value {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    margin-top: 0.4em;
+    font-size: clamp(16px, 1.302vw, 25px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .contact__value :global(a) {
+    text-decoration: none;
+  }
+
+  .contact__value :global(a:hover) {
+    text-decoration: underline;
+  }
+</style>

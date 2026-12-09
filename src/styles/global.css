@@ -1,0 +1,166 @@
+/*
+ * Глобальные стили. Mobile-first: базовые правила — для телефона,
+ * размеры плавно растут до значений макета (1920 px) через clamp().
+ * Формула: значение_в_макете / 19.2 = vw при ширине 1920.
+ */
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/montserrat';
+
+:root {
+  /* Цвета */
+  --c-green: #69b636;
+  --c-green-dark: #125b36;
+  --c-green-stat: #0b6010;
+  --c-green-light: #8bdc79;
+  --c-green-soft: #78cca1;
+  --c-yellow: #f7c972;
+  --c-yellow-hover: #f3bb52;
+  --c-red: #9d3c3c;
+  --c-red-light: #ff8585;
+  --c-bg-soft: #f7faf8;
+  --c-card: #f8f8f8;
+  --c-border: #c7c7c7;
+  --c-text: #000;
+  --c-muted: #696969;
+  --c-white: #fff;
+
+  /* Шрифты */
+  --f-text: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --f-head: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+
+  /* Размеры шрифтов (макет → мобильный минимум) */
+  --fs-stat: clamp(32px, 2.6vw, 50px);
+  --fs-h1: clamp(22px, 1.823vw, 35px);
+  --fs-h2: clamp(22px, 1.823vw, 35px);
+  --fs-h3: clamp(20px, 1.5625vw, 30px);
+  --fs-lead: clamp(16px, 1.302vw, 25px);
+  --fs-body: clamp(15px, 1.146vw, 22px);
+  --fs-small: clamp(14px, 1.042vw, 20px);
+  --fs-xs: clamp(13px, 0.9375vw, 18px);
+  --fs-btn: clamp(15px, 1.302vw, 25px);
+
+  /* Отступы */
+  --container: 1620px;
+  --gutter: clamp(16px, 4vw, 150px);
+  --section-y: clamp(56px, 5.2vw, 100px);
+  --gap: clamp(16px, 1.6vw, 31px);
+  --radius: clamp(14px, 1.25vw, 24px);
+  --radius-sm: clamp(10px, 0.83vw, 16px);
+
+  --header-h: clamp(64px, 5.3vw, 102px);
+  --shadow-card: 0 4px 24px rgb(0 0 0 / 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--f-text);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--c-text);
+  background: var(--c-white);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.section--soft {
+  background: var(--c-bg-soft);
+}
+
+.section-title {
+  font-family: var(--f-head);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Маркированный список с точками, как в макете */
+.dots > li {
+  position: relative;
+  padding-left: 1.1em;
+}
+
+.dots > li::before {
+  content: '';
+  position: absolute;
+  left: 0.15em;
+  top: 0.6em;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Переносы строк из данных (\n) на широких экранах, на узких — нет */
+.br-desktop {
+  white-space: normal;
+}
+
+/* <br class="d-br"> — перенос строки только на широких экранах */
+.d-br {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .br-desktop {
+    white-space: pre-line;
+  }
+
+  .d-br {
+    display: inline;
+  }
+}

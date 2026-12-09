@@ -1,0 +1,48 @@
+---
+import Button from './Button.astro';
+import ProjectCard from './ProjectCard.astro';
+import { projects } from '../data/projects';
+import { LINKS } from '../data/site';
+---
+
+<section class="section" id="projects">
+  <div class="container">
+    <div class="projects__head">
+      <h2 class="section-title">Проекты, которые становятся реальностью</h2>
+      <Button href={LINKS.projects} variant="outline">Смотреть проекты</Button>
+    </div>
+
+    <ul class="projects__grid">
+      {projects.map((p) => <ProjectCard {...p} />)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .projects__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+
+  .projects__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(20px, 1.9vw, 37px);
+    margin-top: clamp(28px, 2.6vw, 50px);
+  }
+
+  @media (min-width: 700px) {
+    .projects__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .projects__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

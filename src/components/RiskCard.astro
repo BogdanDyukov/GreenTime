@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  number: number;
+  risk: string;
+  solution: string;
+  note?: string;
+}
+
+const { number, risk, solution, note } = Astro.props;
+---
+
+<li class="risk">
+  <div class="risk__problem">
+    <p class="risk__label">
+      <span class="risk__alert" aria-hidden="true">!</span>
+      Риск №{number}
+    </p>
+    <p class="risk__title">{risk}</p>
+  </div>
+
+  <span class="risk__arrow" aria-hidden="true"></span>
+
+  <div class="risk__solution">
+    <p class="risk__label risk__label--ok">
+      <Icon name="check" size="1.35em" color="var(--c-green-soft)" />
+      Как мы решаем
+    </p>
+    <p class="risk__answer">
+      <b>{solution}</b>
+      {note && <span> ({note})</span>}
+    </p>
+  </div>
+</li>
+
+<style>
+  .risk {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    color: #fff;
+  }
+
+  .risk__problem,
+  .risk__solution {
+    padding: clamp(16px, 1.15vw, 22px);
+    border-radius: var(--radius);
+  }
+
+  .risk__problem {
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(150px, 13.75vw, 264px);
+    background: var(--c-red);
+  }
+
+  .risk__solution {
+    flex: 1;
+    background: var(--c-green-dark);
+  }
+
+  .risk__label {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: var(--fs-h3);
+    line-height: 1;
+    color: var(--c-red-light);
+  }
+
+  .risk__label--ok {
+    color: var(--c-green-soft);
+  }
+
+  .risk__alert {
+    display: grid;
+    place-items: center;
+    width: 1.35em;
+    height: 1.35em;
+    border-radius: 50%;
+    background: var(--c-red-light);
+    font-weight: 800;
+    font-size: 1em;
+    color: var(--c-red);
+  }
+
+  .risk__title {
+    margin-block: auto;
+    padding-block: 16px;
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .risk__answer {
+    margin-top: clamp(14px, 1.8vw, 34px);
+    font-size: var(--fs-small);
+    line-height: 1.3;
+  }
+
+  .risk__answer b {
+    display: block;
+    margin-bottom: 0.3em;
+    font-size: clamp(17px, 1.5625vw, 30px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .risk__answer span {
+    display: block;
+  }
+
+  .risk__arrow {
+    align-self: center;
+    width: 0;
+    height: 0;
+    margin-block: clamp(14px, 1.2vw, 20px);
+    border-inline: 13px solid transparent;
+    border-top: 11px solid #c8cfca;
+  }
+</style>
