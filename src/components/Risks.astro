@@ -1,6 +1,15 @@
 ---
 import RiskCard from './RiskCard.astro';
 import { risks, risksTagline } from '../data/content';
+
+// Сетка блока: каждая пара занимает 4 строки — риск / стрелка / решение / отступ до следующей пары.
+// Для 1, 2 и 4 колонок считаем, в какой строке и колонке стоит каждая пара.
+const n = risks.length;
+const rowsVars = `--rows-1:${n};--rows-2:${Math.ceil(n / 2)};--rows-4:${Math.ceil(n / 4)}`;
+const place = (i: number) =>
+  [1, 2, 4]
+    .map((cols) => `--r${cols}:${Math.floor(i / cols) * 4 + 1};--c${cols}:${(i % cols) + 1}`)
+    .join(';');
 ---
 
 <section class="section section--soft" id="risks">
@@ -9,8 +18,8 @@ import { risks, risksTagline } from '../data/content';
       Риски благоустройства, которые срывают сдачу объекта — и&nbsp;как мы их снимаем
     </h2>
 
-    <ul class="risks__grid">
-      {risks.map((r, i) => <RiskCard number={i + 1} {...r} />)}
+    <ul class="risks__grid" style={rowsVars}>
+      {risks.map((r, i) => <RiskCard number={i + 1} style={place(i)} {...r} />)}
     </ul>
 
     <p class="risks__tagline">
@@ -31,12 +40,28 @@ import { risks, risksTagline } from '../data/content';
     max-width: 40ch;
   }
 
+  /*
+   * Все карточки (красные и зелёные) одной высоты — по самой высокой.
+   * Каждая пара занимает 3 строки общей сетки: риск (1fr) / стрелка (auto) / решение (1fr).
+   * Строки 1fr при авто-высоте сетки получают одинаковую высоту — по самому высокому содержимому.
+   */
   .risks__grid {
+    /* отступ между парами (внутри пары расстояние задаёт стрелка) */
+    --pair-gap: 64px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    /* между парами «риск → решение» заметно больше, чем внутри пары */
-    gap: 64px var(--gap);
-    margin-top: clamp(28px, 3.5vw, 68px);
+    grid-template-rows: repeat(var(--rows-1), 1fr auto 1fr var(--pair-gap));
+    column-gap: var(--gap);
+    row-gap: 0;
+    /* убираем отступ после последнего ряда пар */
+    margin-block: clamp(28px, 3.5vw, 68px) calc(-1 * var(--pair-gap));
+  }
+
+  .risks__grid > :global(.risk) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: var(--r1) / span 3;
+    grid-column: var(--c1);
   }
 
   .risks__tagline {
@@ -53,12 +78,24 @@ import { risks, risksTagline } from '../data/content';
   @media (min-width: 600px) {
     .risks__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--rows-2), 1fr auto 1fr var(--pair-gap));
+    }
+
+    .risks__grid > :global(.risk) {
+      grid-row: var(--r2) / span 3;
+      grid-column: var(--c2);
     }
   }
 
   @media (min-width: 1200px) {
     .risks__grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--rows-4), 1fr auto 1fr var(--pair-gap));
+    }
+
+    .risks__grid > :global(.risk) {
+      grid-row: var(--r4) / span 3;
+      grid-column: var(--c4);
     }
   }
 </style>

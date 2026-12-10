@@ -6,12 +6,14 @@ interface Props {
   risk: string;
   solution: string;
   note?: string;
+  /** Место пары в сетке блока (задаёт Risks.astro) */
+  style?: string;
 }
 
-const { number, risk, solution, note } = Astro.props;
+const { number, risk, solution, note, style } = Astro.props;
 ---
 
-<li class="risk">
+<li class="risk" style={style}>
   <div class="risk__problem">
     <p class="risk__label">
       <span class="risk__alert" aria-hidden="true">!</span>
@@ -112,7 +114,7 @@ const { number, risk, solution, note } = Astro.props;
   }
 
   .risk__arrow {
-    align-self: center;
+    place-self: center;
     width: 0;
     height: 0;
     margin-block: clamp(10px, 1.2vw, 20px);
