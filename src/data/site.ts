@@ -13,7 +13,7 @@ export const LINKS = {
 };
 
 export const nav = [
-  { label: 'Главная', href: '#top' },
+  { label: 'Главная', href: '/', top: true }, // прокрутка наверх без #top в адресе
   { label: 'Решения', href: '#risks' },
   { label: 'Услуги', href: '#services' },
   { label: 'Проекты', href: '#projects' },
