@@ -21,6 +21,8 @@ export interface Project {
   duration: string;
   works: string;
   link: string;
+  /** Фото для галереи «К портфолио». Если не задано — кнопка ведёт по ссылке link. */
+  gallery?: ImageMetadata[];
 }
 
 export const projects: Project[] = [
@@ -116,3 +118,18 @@ export const projects: Project[] = [
     link: 'https://drive.google.com/drive/u/1/folders/1QMrw48AVGpkCyUPlsL6sBdYE84q5Hh_j',
   },
 ];
+
+// ─── ДЕМО-ГАЛЕРЕИ (заглушки) ───────────────────────────────────────────────
+// Пока фото с Google Drive не подключены, в галерею каждого проекта кладём
+// его собственное фото + 8 других картинок сайта. Удалить этот блок,
+// когда галереи начнут собираться из папок Drive.
+import hero from '../assets/images/hero.jpg';
+import cta from '../assets/images/cta-bg.jpg';
+import { services } from './services';
+
+const demoPool = [...projects.map((p) => p.image), ...services.map((s) => s.image), hero, cta];
+projects.forEach((p, i) => {
+  const others = demoPool.filter((img) => img !== p.image);
+  const shift = (i * 3) % others.length;
+  p.gallery = [p.image, ...others.slice(shift), ...others.slice(0, shift)].slice(0, 9);
+});

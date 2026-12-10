@@ -1,0 +1,333 @@
+---
+/**
+ * Окно-галерея «К портфолио». Одно на страницу.
+ * Открывается кнопкой с атрибутом data-gallery='[{src,w,h,thumb}, ...]'
+ * и data-gallery-title="Название проекта".
+ * Управление: стрелки на экране и клавиатуре, свайп, миниатюры, Esc / крестик / клик по фону.
+ */
+---
+
+<dialog class="gallery" aria-label="Фотографии проекта">
+  <div class="gallery__top">
+    <p class="gallery__title"></p>
+    <p class="gallery__counter" aria-live="polite"></p>
+    <button class="gallery__close" type="button" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+
+  <div class="gallery__stage">
+    <button class="gallery__nav gallery__nav--prev" type="button" aria-label="Предыдущее фото">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <img class="gallery__img" alt="" decoding="async" />
+    <button class="gallery__nav gallery__nav--next" type="button" aria-label="Следующее фото">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+
+  <div class="gallery__thumbs" role="list"></div>
+</dialog>
+
+<script>
+  type Item = { src: string; w: number; h: number; thumb: string };
+
+  const dlg = document.querySelector<HTMLDialogElement>('.gallery')!;
+  const img = dlg.querySelector<HTMLImageElement>('.gallery__img')!;
+  const title = dlg.querySelector<HTMLElement>('.gallery__title')!;
+  const counter = dlg.querySelector<HTMLElement>('.gallery__counter')!;
+  const thumbs = dlg.querySelector<HTMLElement>('.gallery__thumbs')!;
+  const stage = dlg.querySelector<HTMLElement>('.gallery__stage')!;
+
+  let items: Item[] = [];
+  let index = 0;
+
+  const show = (i: number) => {
+    index = (i + items.length) % items.length;
+    const it = items[index];
+    img.classList.remove('is-loaded');
+    img.width = it.w;
+    img.height = it.h;
+    img.alt = `${title.textContent}, фото ${index + 1}`;
+    img.src = it.src;
+    counter.textContent = `${index + 1} / ${items.length}`;
+    thumbs.querySelectorAll('button').forEach((b, k) => {
+      b.classList.toggle('is-active', k === index);
+      if (k === index) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    });
+    // заранее подгружаем соседние фото
+    [index + 1, index - 1].forEach((k) => {
+      new Image().src = items[(k + items.length) % items.length].src;
+    });
+  };
+
+  img.addEventListener('load', () => img.classList.add('is-loaded'));
+
+  const open = (list: Item[], name: string) => {
+    items = list;
+    title.textContent = name;
+    thumbs.innerHTML = '';
+    items.forEach((it, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'listitem');
+      b.setAttribute('aria-label', `Фото ${k + 1}`);
+      b.innerHTML = `<img src="${it.thumb}" alt="" loading="lazy" />`;
+      b.addEventListener('click', () => show(k));
+      thumbs.append(b);
+    });
+    dlg.showModal();
+    document.documentElement.classList.add('gallery-open');
+    show(0);
+  };
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-gallery]');
+    if (!btn) return;
+    open(JSON.parse(btn.dataset.gallery!), btn.dataset.galleryTitle ?? '');
+  });
+
+  dlg.addEventListener('close', () => {
+    document.documentElement.classList.remove('gallery-open');
+    img.removeAttribute('src');
+  });
+
+  dlg.querySelector('.gallery__close')!.addEventListener('click', () => dlg.close());
+  dlg.querySelector('.gallery__nav--prev')!.addEventListener('click', () => show(index - 1));
+  dlg.querySelector('.gallery__nav--next')!.addEventListener('click', () => show(index + 1));
+
+  // Попал ли клик в видимую часть фото (картинка вписана в область через object-fit: contain)
+  const isOnPhoto = (e: MouseEvent) => {
+    if (!img.naturalWidth) return false;
+    const r = img.getBoundingClientRect();
+    const cs = getComputedStyle(img);
+    const padL = parseFloat(cs.paddingLeft);
+    const boxW = r.width - padL - parseFloat(cs.paddingRight);
+    const k = Math.min(boxW / img.naturalWidth, r.height / img.naturalHeight);
+    const w = img.naturalWidth * k;
+    const h = img.naturalHeight * k;
+    const x0 = r.left + padL + (boxW - w) / 2;
+    const y0 = r.top + (r.height - h) / 2;
+    return e.clientX >= x0 && e.clientX <= x0 + w && e.clientY >= y0 && e.clientY <= y0 + h;
+  };
+
+  // клик по пустому месту вокруг фото — закрыть (но не сразу после свайпа)
+  let swiped = false;
+  stage.addEventListener('click', (e) => {
+    if (swiped) return void (swiped = false);
+    if (e.target === stage || (e.target === img && !isOnPhoto(e))) dlg.close();
+  });
+
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+
+  // свайп на телефоне
+  let startX = 0;
+  let startY = 0;
+  stage.addEventListener('pointerdown', (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+  stage.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    swiped = Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy);
+    if (swiped) show(index + (dx < 0 ? 1 : -1));
+  });
+</script>
+
+<style>
+  :global(html.gallery-open) {
+    overflow: hidden;
+  }
+
+  .gallery {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    background: #0d110d;
+  }
+
+  .gallery[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    animation: gallery-in 0.2s ease-out;
+  }
+
+  .gallery::backdrop {
+    background: #0d110d;
+  }
+
+  @keyframes gallery-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .gallery__top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px clamp(12px, 2vw, 32px);
+  }
+
+  .gallery__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--f-head);
+    font-size: clamp(15px, 1.2vw, 22px);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .gallery__counter {
+    font-size: var(--fs-xs);
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gallery button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  .gallery svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .gallery__close {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+
+  .gallery__close:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  /* Область фото: строго между шапкой окна и миниатюрами, ничего не вылезает */
+  .gallery__stage {
+    --side: clamp(0px, 4.5vw, 84px);
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  /* Фото занимает всё свободное место окна, пропорции сохраняются */
+  .gallery__img {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0 var(--side);
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.25s;
+    -webkit-user-drag: none;
+  }
+
+  .gallery__img.is-loaded {
+    opacity: 1;
+  }
+
+  .gallery__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12) !important;
+    transform: translateY(-50%);
+    transition: background 0.2s;
+  }
+
+  .gallery__nav:hover {
+    background: rgb(255 255 255 / 0.25) !important;
+  }
+
+  .gallery__nav--prev {
+    left: clamp(8px, 1.5vw, 28px);
+  }
+
+  .gallery__nav--next {
+    right: clamp(8px, 1.5vw, 28px);
+  }
+
+  .gallery__thumbs {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    padding: 10px clamp(12px, 2vw, 32px) max(12px, env(safe-area-inset-bottom));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .gallery__thumbs :global(button) {
+    flex: none;
+    width: clamp(56px, 5vw, 96px);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 6px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    opacity: 0.5;
+    transition:
+      opacity 0.2s,
+      outline-color 0.2s;
+  }
+
+  .gallery__thumbs :global(button:hover) {
+    opacity: 0.85;
+  }
+
+  .gallery__thumbs :global(button.is-active) {
+    outline-color: var(--c-yellow);
+    opacity: 1;
+  }
+
+  .gallery__thumbs :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* На телефоне стрелки меньше и полупрозрачные — листают свайпом */
+  @media (max-width: 599px) {
+    .gallery__stage {
+      --side: 0px;
+    }
+
+    .gallery__nav {
+      width: 40px;
+      height: 40px;
+      background: rgb(0 0 0 / 0.35) !important;
+    }
+  }
+</style>

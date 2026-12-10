@@ -1,23 +1,35 @@
 ---
-interface Props {
-  href: string;
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  /** Есть href — ссылка; нет — обычная кнопка (например, открыть галерею) */
+  href?: string;
   variant?: 'primary' | 'outline';
   size?: 'lg' | 'md';
   class?: string;
-}
+} & Omit<HTMLAttributes<'button'>, 'class'>;
 
-const { href, variant = 'primary', size = 'md', class: className } = Astro.props;
-const external = /^https?:\/\//.test(href);
+const { href, variant = 'primary', size = 'md', class: className, ...rest } = Astro.props;
+const external = href ? /^https?:\/\//.test(href) : false;
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, className];
 ---
 
-<a
-  href={href}
-  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
-  target={external ? '_blank' : undefined}
-  rel={external ? 'noopener noreferrer' : undefined}
->
-  <slot />
-</a>
+{
+  href ? (
+    <a
+      href={href}
+      class:list={classes}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}
 
 <style>
   .btn {

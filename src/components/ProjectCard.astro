@@ -1,12 +1,25 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import type { Project } from '../data/projects';
 
 type Props = Project;
 
-const { title, description, image, area, duration, works, link } = Astro.props;
+const { title, description, image, area, duration, works, link, gallery } = Astro.props;
+
+// Для галереи готовим большие фото и миниатюры (WebP) и передаём их списком в кнопку
+const galleryData = gallery?.length
+  ? JSON.stringify(
+      await Promise.all(
+        gallery.map(async (img) => {
+          const full = await getImage({ src: img, width: Math.min(img.width, 1600), format: 'webp' });
+          const thumb = await getImage({ src: img, width: Math.min(img.width, 240), format: 'webp' });
+          return { src: full.src, w: full.attributes.width, h: full.attributes.height, thumb: thumb.src };
+        }),
+      ),
+    )
+  : null;
 ---
 
 <li class="project">
@@ -30,7 +43,17 @@ const { title, description, image, area, duration, works, link } = Astro.props;
       Объект сдан в срок без замечаний
     </p>
 
-    <Button href={link} class="project__btn">К портфолио</Button>
+    {
+      galleryData ? (
+        <Button class="project__btn" data-gallery={galleryData} data-gallery-title={title}>
+          К портфолио
+        </Button>
+      ) : (
+        <Button href={link} class="project__btn">
+          К портфолио
+        </Button>
+      )
+    }
   </div>
 </li>
 
