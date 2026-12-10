@@ -2,14 +2,15 @@
 /**
  * Окно-галерея «К портфолио». Одно на страницу.
  * Открывается кнопкой с атрибутом data-gallery='[{src,w,h,thumb}, ...]'
- * и data-gallery-title="Название проекта".
+ * data-gallery-title="Название проекта" и data-gallery-link="ссылка на папку Drive"
+ * (название в шапке окна становится ссылкой на эту папку).
  * Управление: стрелки на экране и клавиатуре, свайп, миниатюры, Esc / крестик / клик по фону.
  */
 ---
 
 <dialog class="gallery" aria-label="Фотографии проекта">
   <div class="gallery__top">
-    <p class="gallery__title"></p>
+    <a class="gallery__title" target="_blank" rel="noopener noreferrer"></a>
     <p class="gallery__counter" aria-live="polite"></p>
     <button class="gallery__close" type="button" aria-label="Закрыть">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -34,7 +35,7 @@
 
   const dlg = document.querySelector<HTMLDialogElement>('.gallery')!;
   const img = dlg.querySelector<HTMLImageElement>('.gallery__img')!;
-  const title = dlg.querySelector<HTMLElement>('.gallery__title')!;
+  const title = dlg.querySelector<HTMLAnchorElement>('.gallery__title')!;
   const counter = dlg.querySelector<HTMLElement>('.gallery__counter')!;
   const thumbs = dlg.querySelector<HTMLElement>('.gallery__thumbs')!;
   const stage = dlg.querySelector<HTMLElement>('.gallery__stage')!;
@@ -63,9 +64,17 @@
 
   img.addEventListener('load', () => img.classList.add('is-loaded'));
 
-  const open = (list: Item[], name: string) => {
+  const open = (list: Item[], name: string, link?: string) => {
     items = list;
     title.textContent = name;
+    // название — ссылка на папку проекта в Drive (если она есть)
+    if (link && link !== '#') {
+      title.href = link;
+      title.title = 'Открыть папку проекта в Google Drive';
+    } else {
+      title.removeAttribute('href');
+      title.removeAttribute('title');
+    }
     thumbs.innerHTML = '';
     items.forEach((it, k) => {
       const b = document.createElement('button');
@@ -84,7 +93,7 @@
   document.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLElement>('[data-gallery]');
     if (!btn) return;
-    open(JSON.parse(btn.dataset.gallery!), btn.dataset.galleryTitle ?? '');
+    open(JSON.parse(btn.dataset.gallery!), btn.dataset.galleryTitle ?? '', btn.dataset.galleryLink);
   });
 
   dlg.addEventListener('close', () => {
@@ -179,7 +188,8 @@
   }
 
   .gallery__title {
-    flex: 1;
+    /* ширина по тексту — кликается только само название */
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     font-family: var(--f-head);
@@ -188,9 +198,19 @@
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
+    /* ссылка выглядит так же, как обычный заголовок */
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .gallery__title:focus-visible {
+    outline: 2px solid var(--c-yellow);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   .gallery__counter {
+    margin-left: auto;
     font-size: var(--fs-xs);
     opacity: 0.75;
     font-variant-numeric: tabular-nums;

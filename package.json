@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "photos": "node --env-file-if-exists=.env scripts/fetch-drive.mjs",
+    "build": "npm run photos && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

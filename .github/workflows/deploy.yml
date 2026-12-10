@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch: # ручной запуск: вкладка Actions → Run workflow
+  schedule:
+    - cron: '0 20 * * *' # каждую ночь в 03:00 по Новосибирску — подтянуть новые фото с Drive
 
 permissions:
   contents: read
@@ -37,10 +39,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Кэш: фото с Drive и уже сжатые картинки — чтобы не качать и не пережимать заново
+      - name: Cache Drive photos and optimized images
+        uses: actions/cache@v4
+        with:
+          path: |
+            src/assets/drive
+            node_modules/.astro
+          key: photos-${{ github.run_id }}
+          restore-keys: photos-
+
       - name: Build
         run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: 1
+          # Ключ Google API для загрузки фото с Drive (Settings → Secrets and variables → Actions)
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           # Адрес сайта и подпапка (/имя-репозитория) — GitHub подставляет сам
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}

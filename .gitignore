@@ -7,6 +7,9 @@ dist/
 # Служебные файлы Astro
 .astro/
 
+# Фото проектов из Google Drive — скачиваются при сборке (npm run photos)
+src/assets/drive/
+
 # Исходник дизайна: 418 МБ, GitHub не принимает файлы больше 100 МБ.
 # Медиа из него уже выгружены в src/assets/.
 *.psd
