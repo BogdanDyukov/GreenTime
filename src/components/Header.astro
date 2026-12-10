@@ -60,9 +60,15 @@ const home = import.meta.env.BASE_URL;
 </script>
 
 <style>
+  /* fixed, а не sticky: Chrome на iOS при сворачивании своей панели
+     сдвигает sticky-шапку под панель, и она пропадает */
+  :global(body) {
+    padding-top: var(--header-h);
+  }
+
   .header {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 50;
     background: #fff;
     box-shadow: 0 1px 0 rgb(0 0 0 / 0.06);
