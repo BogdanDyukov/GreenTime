@@ -34,7 +34,8 @@ import { risks, risksTagline } from '../data/content';
   .risks__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px var(--gap);
+    /* между парами «риск → решение» заметно больше, чем внутри пары */
+    gap: 64px var(--gap);
     margin-top: clamp(28px, 3.5vw, 68px);
   }
 
